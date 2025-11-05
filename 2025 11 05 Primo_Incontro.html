@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>NOSTRO PRIMO INCONTRO — Tempo trascorso</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: #0b1020;
+      color: #e9eef6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      overflow-x: hidden;
+      padding: 20px;
+    }
+    .wrap { text-align: center; max-width: 700px; width: 100%; }
+    h1 {
+      font-size: clamp(1.4rem, 5vw, 2.4rem);
+      margin-bottom: 8px;
+      font-weight: 800;
+    }
+    .subtitle {
+      color: #a6b0bf;
+      font-size: clamp(1rem, 2.5vw, 1.1rem);
+      margin-bottom: 18px;
+    }
+    .timer {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
+      gap: 12px;
+      justify-content: center;
+    }
+    .tile {
+      background: #111827;
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .num {
+      font-size: clamp(1.4rem, 7vw, 2.2rem);
+      font-weight: bold;
+      font-variant-numeric: tabular-nums;
+    }
+    .label {
+      font-size: 0.8rem;
+      color: #9aa3af;
+      text-transform: uppercase;
+      margin-top: 4px;
+    }
+    .when {
+      margin-top: 18px;
+      color: #9aa3af;
+      font-size: clamp(0.9rem, 2.5vw, 1rem);
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <h1>NOSTRO PRIMO INCONTRO</h1>
+    <div class="subtitle">Tempo trascorso dal nostro primo incontro</div>
+
+    <div class="timer">
+      <div class="tile"><span class="num" id="years">—</span><div class="label">Anni</div></div>
+      <div class="tile"><span class="num" id="days">—</span><div class="label">Giorni</div></div>
+      <div class="tile"><span class="num" id="hours">—</span><div class="label">Ore</div></div>
+      <div class="tile"><span class="num" id="minutes">—</span><div class="label">Minuti</div></div>
+      <div class="tile"><span class="num" id="seconds">—</span><div class="label">Secondi</div></div>
+    </div>
+
+    <div class="when" id="when">Inizio: sabato 1 novembre 2025, ore 10:30</div>
+  </main>
+
+  <script>
+    const start = new Date('2025-11-01T10:30:00');
+
+    function addYears(date, years){
+      const d = new Date(date.getTime());
+      const m = d.getMonth();
+      d.setFullYear(d.getFullYear() + years);
+      if (d.getMonth() !== m) d.setDate(0);
+      return d;
+    }
+
+    function diffComponents(from, to){
+      let sign = 1;
+      if (to < from) { sign = -1; [from, to] = [to, from]; }
+      let years = 0;
+      while (true) {
+        const next = addYears(from, years + 1);
+        if (next <= to) years++; else break;
+        if (years > 200) break;
+      }
+      const afterYears = addYears(from, years);
+      let rem = to - afterYears;
+      const dayMs = 864e5;
+      const days = Math.floor(rem / dayMs); rem -= days * dayMs;
+      const hours = Math.floor(rem / 36e5); rem -= hours * 36e5;
+      const minutes = Math.floor(rem / 6e4); rem -= minutes * 6e4;
+      const seconds = Math.floor(rem / 1e3);
+      return { years, days, hours, minutes, seconds, sign };
+    }
+
+    const $ = id => document.getElementById(id);
+    const fmt2 = n => String(Math.floor(Math.max(0, n))).padStart(2, '0');
+
+    function update(){
+      const now = new Date();
+      const { years, days, hours, minutes, seconds } = diffComponents(start, now);
+      $('years').textContent = years;
+      $('days').textContent = days;
+      $('hours').textContent = fmt2(hours);
+      $('minutes').textContent = fmt2(minutes);
+      $('seconds').textContent = fmt2(seconds);
+      document.title = `NOSTRO PRIMO INCONTRO — +${years}a ${days}g ${fmt2(hours)}:${fmt2(minutes)}:${fmt2(seconds)}`;
+    }
+
+    (function(){
+      const d = start;
+      const dateStr = d.toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+      const timeStr = d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+      document.getElementById('when').textContent = `Inizio: ${dateStr}, ore ${timeStr}`;
+    })();
+
+    update();
+    setInterval(update, 1000);
+  </script>
+</body>
+</html>
